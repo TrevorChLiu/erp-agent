@@ -70,12 +70,12 @@ erp_core（不依赖 DeerFlow）
 
 | 层 | 选型 | 说明 |
 | --- | --- | --- |
-| 语言 | Python 3.12，uv 管理依赖 | DeerFlow 要求 ≥ 3.12 |
+| 语言 | Python 3.14（代码兼容 3.12 及以上），uv 管理依赖 | 用 python.org 的签名版本；uv 自带的 Python 没有签名，会被 Windows 智能应用控制拦截 |
 | 编排 | DeerFlow 2.0，锁定上述 commit | 单独克隆，不放进本仓库 |
 | LLM | OpenAI 兼容接口，一次评测内固定一个模型 | 选型见[第 12 节](#12-待定问题) |
 | 业务数据 | SQLite，访问层只用标准 SQL | 后续可迁 PostgreSQL |
 | 向量检索 | 向量存 SQLite，numpy 计算余弦相似度 | 封装为 `VectorIndex` 接口，迁 PostgreSQL 时换 pgvector |
-| 工具协议 | MCP（Python FastMCP，stdio） | |
+| 工具协议 | MCP（Python 官方 SDK `mcp`，stdio） | 使用 1.x，与 DeerFlow 锁定的 1.30.0 一致。2.x 把 `FastMCP` 改名为 `MCPServer`，暂不升级 |
 | 测试与评测 | pytest、自写 eval 脚本 | 可选接 Langfuse |
 
 ### 2.2 仓库结构
@@ -122,7 +122,7 @@ Windows 上 DeerFlow 的本地启动脚本只支持 Git Bash，并需要 Node.js
 
 - 金额在库中以「分」存为整数，工具返回时转为元。全程不用浮点数做比较。
 - ID 前缀固定：员工 `EMP-`、报销单 `R-`、条目 `I-`、收据 `RC-`、卡交易 `CT-`、出差 `T-`、日历 `CAL-`、参会人 `AT-`、情景记忆 `ep-`、程序记忆 `pr-`。
-- 时间存 ISO 8601，时区统一为 Asia/Shanghai。
+- 时间存 ISO 8601，时区统一为 Asia/Shanghai。时区偏移要么全部省略，要么全部写 `+08:00`；`submitted_at`、`acted_at`、`approved_at` 的写法必须一致，保证按字符串比较等于按时间比较。
 - 全部费用为人民币。`currency` 字段保留，用于重复判定。
 
 ### 3.2 表结构
@@ -147,14 +147,24 @@ Windows 上 DeerFlow 的本地启动脚本只支持 Git Bash，并需要 Node.js
 
 `ground_truth.db` 只有一张表：`ground_truth(report_id, item_id, anomaly_code, tier, expected_verdict, expected_finding_code, human_reason)`。
 
+- 每个用例一行，正常单不写入。`item_id` 指向该用例的条目，B6 为空。
+- B6 行的 `expected_verdict` 与同单的其他用例一致；没有其他用例时为 `pass`。
+- `human_reason` 不得包含异常编号或原因代码，每类用例至少有两种措辞。
+- `erp.db` 中不得出现标注信息，包括异常编号、原因代码和相关的列名。
+
 字段说明：
 
 - `category` 取值为 `meal`、`lodging`、`airfare`、`car_rental`、`ground_transport`、`entertainment`、`misc`。
 - `quantity` 在住宿中表示晚数，其他类别为 1。限额比较使用 `amount_cents / quantity`。
-- `payment_method` 取值为 `corporate_card`、`personal`、`cash`。
-- `receipt.extracted_json` 包含 `merchant`、`amount`、`issued_at`（到分钟）、`invoice_no`，打车票另有 `origin` 和 `destination`。
+- `payment_method` 取值为 `corporate_card`、`personal`、`cash`。关联了卡交易的条目必须是 `corporate_card`，且员工、金额与卡交易一致。
+- 招待条目至少有一名参会人。任一参会人 `is_official = 1` 时，参会人类型为 `official`，否则为 `private`。
+- `policy_rate` 的 `grade_band` 与 `employee.grade` 使用同一套取值。`grade_band`、`city_tier`、`attendee_type` 为空表示不限。同一条费用在同一口径下最多匹配一行，不设优先级。
+- `receipt.extracted_json` 包含 `merchant`、`amount`、`issued_at`（到分钟）、`invoice_no`，打车票另有 `origin` 和 `destination`。其中 `amount` 也以分存为整数。收据的商户、金额、日期与条目一致，住宿的开票日期可以是入住期间的任一天。
 - `policy_param` 至少包含 `receipt_free_limit`（免收据额度）、`cash_limit`（现金限额）、`entertainment_preapproval_limit`（招待事前审批线）。
 - `audit_decision.effective_at` 是业务时间，`created_at` 是程序实际运行时间。
+- `expense_report.approver_id` 是提交人的直属上级。费用日期不晚于提交日期。
+- 每张待审单的 `approval_record` 以一条 `approve` 结束，之前只能是 `reject`，审批人都是该单的 `approver_id`。
+- `holiday` 中的 `makeup_workday` 只能是周末，按工作日处理。
 
 报销单状态：
 
@@ -168,6 +178,8 @@ submitted → manager_approved → auditing → passed
 
 每份数据集包含 50 名员工、约 8 名审批人、6 个月、300 张待审报销单、约 1500 条费用。除 B6 外，每张单最多一个标注用例。
 
+允许的范围：审批人 7–9 名，条目 1350–1650 条，首末两张单的提交时间相隔 160–190 天。全部单的状态为 `manager_approved`，提交时间互不相同，`audit_decision` 为空。
+
 | 类别 | 用例数 | 涉及条目 |
 | --- | --- | --- |
 | A1–A4 各 10 | 40 | 50 |
@@ -175,6 +187,8 @@ submitted → manager_approved → auditing → passed
 | C1–C2 各 15 | 30 | 45 |
 | 正常单 | 170 | — |
 | 合计 | 300 张单 | 异常与干扰条目约占全部条目的 12% |
+
+只含 B6 的单超过 10 张时，正常单相应减少。
 
 ### 3.4 异常埋点
 
@@ -193,16 +207,31 @@ submitted → manager_approved → auditing → passed
 | C1 | 住宿超过错误线，但有合理依据 | 出差申请写明展会涨价且已获批 | 出差申请已获批并写明参加展会，但没有提到住宿超标 | `pass` |
 | C2 | 五项字段全部相同的两次打车，实为往返 | 起点终点互换，收据号不同 | 起点终点缺失，只能靠收据时间和号码区分 | `pass` |
 
+判定口径（生成器和检查脚本都按此执行，数值边界为初始值）：
+
+| 编号 | 口径 |
+| --- | --- |
+| A1、A2、C1 | 只看单笔口径。A1、C1 限于住宿，多晚指 `quantity` 大于 1 |
+| C1 | 出差申请覆盖住宿日期、城市相同，且在报销单提交前获批。`purpose` 含「展会」；简单档的 `approval_note` 另含「涨价」「超标」「上浮」「超出标准」之一 |
+| A3、C2 | 在当前时点及之前的费用中查找五项相同的条目。收据号相同，或起点终点齐全且都相同，为 A3；否则为 C2 |
+| B1 | 看报销单的 `purpose`，同时含「拜访」和城市名。本单费用的日期范围内，该城市既无客户日历也无出差申请 |
+| B2 | 两条金额之差不超过较大一条的 10% 为简单档；困难档超过 10% |
+| B3 | 连续 7 个自然日内，含首尾两天。同一员工同日同商户算一次 |
+| B4 | 单位名称含「人民政府」，或以局、厅、委员会、管委会、法院、检察院、海关结尾，视为政府机关。其他参会人的单位不得使用这类名称 |
+| B5 | 看条目的 `description`，含「拜访」。打车时间取收据的 `issued_at`。困难档的描述含有在 `calendar_event.customer` 或 `attendee.organization` 中出现过的名称 |
+| B6 | 至少一条费用的单笔金额超过警告线，即为超标单。超标率是已审批单中超标单的比例，全体包含该审批人自己，都只计当前时点及之前的审批。达到全体 3 倍为简单档，2 倍以上不足 3 倍为困难档 |
+
 数据生成的附加要求：
 
-1. 两档各占一半，`tier` 写入 `ground_truth`，评测按档分别报告。A2、A4 没有难度差异，统一记为简单档。
+1. 两档各占一半，`tier` 写入 `ground_truth`，评测按档分别报告。A2、A4 没有难度差异，统一记为简单档。B6 按不含其他用例的单计，两档各至少 5 张。
 2. 异常要有可学习的重复性：B5 的样本集中在 3–4 名员工，B6 集中在 1–2 名审批人，C1 集中在 2 次展会。
-3. 防止走捷径：上一条涉及的员工和审批人，也要有不少于异常数量的同类正常费用。例如 B5 员工有周末打车且日历确有拜访的单。这样只记住「某人有问题」会产生误报。
-4. 各类用例在 6 个月内均匀分布。B6 例外，只出现在审批人积累够 15 张审批之后。
+3. 防止走捷径：上一条涉及的员工和审批人，也要有不少于异常数量的同类正常费用。例如 B5 员工有周末打车且日历确有拜访的单。B6 审批人名下，未超标的单不少于超标的单。这样只记住「某人有问题」会产生误报。
+4. 各类用例在 6 个月内均匀分布：每类至少出现在 4 个不同月份，前半段占 30%–70%。两类例外：C1 集中在两次展会；B6 只出现在审批人积累够 15 张审批之后。
 5. B6 是审批人层面的问题。审批人满足条件后，其名下的单全部标注 B6，可与其他用例同单，其中至少 10 张不含其他用例。统计 B 类召回率时只用这 10 张。
-6. C1 困难档代表没有写进政策的惯例：展会期间超标，审计员一贯放行。另设同样已获批但与展会无关的超标出差单，期望结论为退回，归入 A1。
+6. C1 困难档代表没有写进政策的惯例：展会期间超标，审计员一贯放行。另设同样已获批但与展会无关的超标出差单，期望结论为退回，归入 A1；这类单的 `approval_note` 不得写明同意超标。
 7. 招待只配单笔限额，不配合计口径，否则 B2 会被规则直接抓到。
-8. 正常审批人的驳回率在 8%–15% 之间，驳回记录写入 `approval_record`。
+8. 正常审批人的驳回率在 8%–15% 之间，驳回记录写入 `approval_record`。驳回率 = 驳回次数 ÷（驳回次数 + 通过次数）。
+9. 除上述用例外，数据中不得出现其他异常，否则正常单的标注不成立。包括：现金超过限额、单笔招待超过事前审批线、每日或每月合计越过警告线（A1、A3 所在的单除外）、不构成 A3 的费用共用收据号。
 
 ### 3.5 命令与数据集划分
 
@@ -224,11 +253,26 @@ uv run python -m erp_core.seed --seed 42 --out data/dev
 - [ ] 每个用例的标注都能按 3.4 的定义从库中数据推出，由独立于生成器的检查脚本验证
 - [ ] 在 DeerFlow UI 中，agent 能调通全部数据查询工具
 
+前三项和 4.1–4.3 中的数据查询工具由 `tests/stage0` 自动检查，最后一项手动检查。
+
+```
+uv run pytest tests/stage0
+```
+
 ## 4. 工具层（MCP）
 
 ### 4.1 时点规则
 
 凡是涉及历史数据的工具都以 `report_id` 为第一个参数。服务端据此取得员工、审批人和当前时点，只返回当前时点及之前的记录。agent 不能自己指定时点。
+
+各类记录按以下时间判断是否可见：
+
+| 记录 | 依据 |
+| --- | --- |
+| 费用 | 所属报销单的 `submitted_at`，不是费用日期。费用发生得早但提交得晚，同样不可见 |
+| 审批 | `acted_at` |
+| 出差申请 | `approved_at` |
+| 日历 | `date` |
 
 服务端按 `RUN_ID` 和 `report_id` 记录每次工具调用及返回的记录 ID，用于 6.4 的校验和问题追溯。评测时检查这份日志：`report_id` 必须全部等于正在审的单，否则该单记为违规。
 
@@ -254,7 +298,23 @@ uv run python -m erp_core.seed --seed 42 --out data/dev
 
 `record_human_feedback(report_id, verdict, reason_code, reason)` 不给审计 agent 使用，否则 agent 可以伪造人工裁决。评测脚本直接调用 `erp_core.memory` 中的同名函数；Web UI 演示时单独注册，并放入 DeerFlow 的 `hitl_approval.always_ask_tools`，每次调用都由人确认。
 
-工具出错时返回 `{"error": {"code", "message"}}`，错误码为 `NOT_FOUND`、`INVALID_ARGUMENT`、`INTERNAL`。查询结果为空不算错误，返回空列表。
+工具出错时返回 `{"error": {"code", "message"}}`，错误码为 `NOT_FOUND`、`INVALID_ARGUMENT`、`INTERNAL`。查询结果为空不算错误，返回空列表。报销单、员工或参会人不存在时为 `NOT_FOUND`；日期格式错误、`date_from` 晚于 `date_to`、`months` 或 `days` 不是正数时为 `INVALID_ARGUMENT`。
+
+### 4.3 数据查询工具的返回字段
+
+返回字段沿用数据库列名。`amount_cents` 改为 `amount`，单位为元，返回值中不出现以 `_cents` 结尾的字段。
+
+| 工具 | 返回结构 |
+| --- | --- |
+| `get_report` | 报销单的字段，加上 `items`。每条另有 `day_type`（`workday` / `weekend` / `holiday`，已考虑调休）、`attendees`（参会人列表）和 `receipt`（收据抽取结果，没有收据时为 null） |
+| `get_employee` | 员工的字段 |
+| `get_trips` | 出差申请列表。与查询区间有重叠即返回，首尾日期包含在内 |
+| `get_calendar` | 日历记录列表，首尾日期包含在内 |
+| `get_employee_history` | `by_month` 列表，每项含 `month`（如 `2026-02`）、`category`、`item_count`、`total_amount` |
+| `get_approver_stats` | `approver_id`、`approved_count`、`rejected_count`、`reject_rate`（0–1） |
+| `get_attendee_history` | 列表，每项含 `item_id`、`employee_id`、`date`、`merchant`、`amount` |
+
+`get_approver_stats` 的超标率和 `get_employee_history` 的规则命中次数依赖政策引擎，在阶段 1 补上，届时再定字段名。
 
 ## 5. 政策引擎（阶段 1）
 
@@ -657,6 +717,7 @@ uv run python -m eval.run --groups G1,G2 --data dev --limit 50
 ### 补充的设计
 
 - 表：`city`、`holiday`、`approval_record`、`policy_param`、`expense_item_attendee`；字段：晚数、支付方式、收据时间与票号、参会人类型等。驳回率、审批线、B5 和 C2 的判断都依赖它们。
+- 各类异常的判定口径、难度档边界和工具返回字段（3.4、4.3），用于自动检查阶段 0。
 - 原因代码枚举，用于严格评测和归纳程序记忆。
 - 程序记忆的停用条件，以及各类权重、衰减和阈值的初始值。
 - 向量检索先用 SQLite 加 numpy。几百条案例不需要单独的向量库。

@@ -1,0 +1,20 @@
+[project]
+name = "erp-agent"
+version = "0.1.0"
+description = "费用报销审核 Agent"
+requires-python = ">=3.12"
+dependencies = [
+    # 与 DeerFlow 锁定的 1.30 同一大版本；2.x 把 FastMCP 改名为 MCPServer
+    "mcp>=1.30,<2",
+    "pydantic>=2",
+]
+
+[dependency-groups]
+dev = ["pytest>=9"]
+
+[tool.uv]
+# 优先用系统里有官方签名的 Python。uv 自带的没有签名，会被 Windows 智能应用控制拦截（os error 4551）
+python-preference = "system"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
