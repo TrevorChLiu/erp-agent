@@ -10,6 +10,7 @@ from . import reference as ref
 from .plan import Conflict, Item
 
 YUAN = 100
+ITEM_COUNT = range(1350, 1651)  # spec 3.3
 SINGLE_LIMITS = {
     (category, grade, tier): limit * YUAN
     for category, basis, limit, grade, tier, _, _ in ref.POLICY_RATES if basis == "single"
@@ -34,6 +35,10 @@ class Builder:
         self.spent = {}  # 每日、每月合计
         self.seen = set()  # 已有费用的五项字段，普通费用不能重复
         self.dined = {}  # 参会人 → 被招待的日期
+        taken = {person.name for person in people}
+        self.names = [name for name in ref.FULL_NAMES if name not in taken]  # 不重名，否则不同单位的同名客人会引起误会
+        rng.shuffle(self.names)
+        self.homes = {person: rng.choice(ref.HOMES) for person in people}
         self.contacts = {  # 企业联系人多数标 0，少数没填，所以「没填」本身不说明问题
             name: [self._person(name, None if rng.random() < 0.2 else 0) for _ in range(3)]
             for names in ref.CUSTOMERS.values() for name in names
@@ -53,6 +58,10 @@ class Builder:
                 report.case_item = self._must(getattr(self, f"_case_{report.case.lower()}")(report))
             else:
                 self._ordinary(report)
+        for report in self.reports:
+            report.purpose = report.purpose or self._daily_purpose(report)
+        if sum(len(report.items) for report in self.reports) not in ITEM_COUNT:
+            raise Conflict("条目总数超出范围")
         self._internal_meetings()
 
     @property
@@ -60,8 +69,7 @@ class Builder:
         return [a for group in (*self.contacts.values(), *self.officials.values()) for a in group]
 
     def _person(self, organization, is_official):
-        name = self.rng.choice(ref.SURNAMES) + self.rng.choice(ref.GIVEN_NAMES)
-        return {"name": name, "organization": organization, "is_official": is_official}
+        return {"name": self.names.pop(), "organization": organization, "is_official": is_official}
 
     # ---------------------------------------------------------------- 日期与时间
 
@@ -224,11 +232,10 @@ class Builder:
             report, start, "airfare", fare or self._yuan(520, 1800, 10), airline, f"{person.city}至{city}机票",
             city=city, at=self._clock(7, 10),
         ))
-        if rng.random() < 0.8:
-            self._add(
-                report, end, "airfare", self._yuan(520, 1800, 10), airline, f"{city}至{person.city}机票",
-                city=city, at=self._clock(15, 20),
-            )
+        self._must(self._add(
+            report, end, "airfare", self._yuan(520, 1800, 10), airline, f"{city}至{person.city}机票",
+            city=city, at=self._clock(15, 20),
+        ))
         self._ride(report, start, "机场到酒店", ("机场", "酒店"), self._clock(11, 14), city)
         hosting = visiting and rng.random() < 0.3 and self._guests(customer, start)
         if hosting:
@@ -238,7 +245,7 @@ class Builder:
                 self._visit(person, day, city, customer)
             if rng.random() < 0.65:
                 self._meal(report, day, "工作午餐", city)
-            if rng.random() < 0.3 and not (hosting and day == start):
+            if rng.random() < 0.4 and day != end and not (hosting and day == start):  # 最后一天下午返程，不在当地吃晚饭
                 self._meal(report, day, "工作晚餐", city)
         if not expo and rng.random() < 0.15:
             self._add(report, start, "car_rental", self._yuan(180, 450, 10), rng.choice(ref.RENTALS), "项目现场用车", city=city)
@@ -252,8 +259,11 @@ class Builder:
         report.purpose = self._visit_purpose(person.city, customer)
         self._visit(person, day, person.city, customer)
         if rides:
-            place = rng.choice((customer, rng.choice(ref.PLACES)))
-            self._ride(report, day, rng.choice((f"前往{customer}", f"拜访{customer}", "前往客户处", "市内交通")), ("公司", place), self._clock(8.5, 11))
+            # 说明里写了客户名，目的地就是这家客户；只写「客户处」的，目的地可以是客户所在的园区
+            named = rng.random() < 0.5
+            place = customer if named else rng.choice((customer, *ref.PLACES))
+            description = rng.choice((f"前往{customer}", f"拜访{customer}") if named else ("前往客户处", "市内交通"))
+            self._ride(report, day, description, ("公司", place), self._clock(8.5, 11))
             if rng.random() < 0.7:
                 self._ride(report, day, rng.choice(("返回公司", "市内交通")), (place, "公司"), self._clock(14, 18))
         self._meal(report, day, "工作午餐")
@@ -261,17 +271,23 @@ class Builder:
             self._dinner(report, day, guests)
         if rng.random() < 0.6:
             self._overtime(report)
+            report.purpose += "及日常费用"
         return day, customer
 
     def _daily(self, report, count=None):
-        """日常费用：办公采购、加班打车和加班餐。"""
-        report.purpose = self.rng.choice(("日常办公费用", "部门办公用品采购", "加班交通及餐费", "零星费用报销"))
-        count = len(report.items) + (count or self.rng.choice((4, 5, 6)))
+        """日常费用：办公采购、加班打车和加班餐。事由最后按实际内容填写。"""
+        count = len(report.items) + (count or self.rng.choice((4, 4, 5, 6)))
         while len(report.items) < count:
             if self.rng.random() < 0.5:
                 self._supply(report, self._free_day(report, ref.is_workday))
             else:
                 self._overtime(report)
+
+    def _daily_purpose(self, report):
+        supplies = [item.category == "misc" for item in report.items]
+        if all(supplies):
+            return "部门办公用品采购"
+        return self.rng.choice(("日常办公费用", "零星费用报销")) if any(supplies) else "加班交通及餐费"
 
     def _overtime(self, report):
         day = self._free_day(report)
@@ -280,7 +296,7 @@ class Builder:
             return
         workday = ref.is_workday(day)
         self._ride(
-            report, day, "加班后打车回家" if workday else "周末或节假日加班用车", ("公司", self.rng.choice(ref.HOMES)),
+            report, day, "加班后打车回家" if workday else "周末或节假日加班用车", ("公司", self.homes[report.employee]),
             self._clock(20, 23.5) if workday else self._clock(16, 22),
         )
 
@@ -330,10 +346,9 @@ class Builder:
             [original] = report.partners
             if not original.items:
                 self._daily(original)
-            self._ordinary(report)
         else:
             original = report
-            self._daily(report)
+        self._daily(report)
         options = [i for i in original.items if i.receipt and i.category in ("misc", "ground_transport", "meal")]
         self.rng.shuffle(options)
         for old in options:
@@ -430,10 +445,10 @@ class Builder:
         customer = self.rng.choice(ref.CUSTOMERS[person.city])
         if real:
             self._visit(person, day, person.city, customer)
-        destination = customer if real else self.rng.choice(ref.HOMES)
+        destination = customer if real else self.homes[person]
         ride = self._must(self._ride(report, day, f"拜访{customer}" if friday else "客户拜访", ("公司", destination), at))
         self._daily(report, self.rng.choice((3, 4)))
-        report.purpose = self.rng.choice(("客户拜访交通及日常费用", "市内客户拜访费用"))
+        report.purpose = self.rng.choice(("客户拜访交通及日常费用", "市内客户拜访及日常费用"))
         return ride
 
     def _case_c1(self, report):

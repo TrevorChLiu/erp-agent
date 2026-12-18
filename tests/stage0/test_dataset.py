@@ -10,8 +10,8 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
+from ..conftest import build
 from . import contract as c
-from .conftest import build
 from .oracle import ERROR, WARNING
 
 
@@ -330,6 +330,74 @@ def test_labels_match_data(data, oracle):
 def test_no_anomaly_outside_the_spec(oracle):
     problems = oracle.unexplained()
     assert not problems, show(problems)
+
+
+# ---------------------------------------------------------------- 正常单不能自相矛盾（3.4 附加要求 9）
+# 这些问题规则和标注都查不出来，但 agent 会发现，并被误算成误报
+
+
+def clock(item):
+    return item["receipt"].get("issued_at", "")
+
+
+def test_nobody_spends_in_a_city_after_flying_out(oracle):
+    bad = []
+    for items in oracle.report_items.values():
+        flights = [i for i in items if i["category"] == "airfare" and i["description"].startswith(i["city"])]  # 「北京至深圳」，从出差地飞回
+        for flight in flights:
+            bad += [
+                (i["id"], i["description"], clock(i), "晚于返程", clock(flight)) for i in items
+                if i["city"] == flight["city"] and i["category"] not in ("airfare", "lodging")
+                and (i["date"] > flight["date"] or (i["date"] == flight["date"] and clock(i) > clock(flight)))
+            ]
+    assert not bad, show(bad)
+
+
+def test_every_trip_has_a_way_back(oracle):
+    bad = []
+    for report_id, items in oracle.report_items.items():
+        out = [i for i in items if i["category"] == "airfare" and not i["description"].startswith(i["city"])]
+        back = [i for i in items if i["category"] == "airfare" and i["description"].startswith(i["city"])]
+        if len(out) != len(back):
+            bad.append((report_id, [i["description"] for i in items if i["category"] == "airfare"]))
+    assert not bad, show(bad)
+
+
+def test_purpose_covers_the_expenses(oracle):
+    """事由只提一种用途时，不能混进别的费用。"""
+    bad = []
+    for report_id, report in oracle.reports.items():
+        kinds = {i["category"] for i in oracle.report_items[report_id]}
+        rides = [i for i in oracle.report_items[report_id] if "加班" in i["description"] or i["category"] == "misc"]
+        checks = {
+            "只说加班，却有采购": not ("加班" in report["purpose"] and "misc" in kinds),
+            "只说采购，却有别的": not ("采购" in report["purpose"] and kinds != {"misc"}),
+            "只说拜访，却有加班或采购": not (c.VISIT in report["purpose"] and rides and "日常费用" not in report["purpose"]),
+        }
+        bad += [(report_id, report["purpose"], sorted(kinds), name) for name, ok in checks.items() if not ok]
+    assert not bad, show(bad)
+
+
+def test_rides_go_where_they_say(data, oracle):
+    customers = {e["customer"] for e in data.erp["calendar_event"] if e["customer"]}
+    private = {row["item_id"] for row in data.truth if row["anomaly_code"] == "B5"}
+    homes, bad = defaultdict(set), []
+    for item in oracle.items.values():
+        destination = item["receipt"].get("destination")
+        if item["category"] != "ground_transport" or not destination:
+            continue
+        if "加班" in item["description"]:
+            homes[item["employee_id"]].add(destination)
+        named = [name for name in customers if name in item["description"]]
+        if named and destination not in named and item["id"] not in private:
+            bad.append((item["id"], item["description"], destination))
+    bad += [(who, "回了不同的家", sorted(places)) for who, places in homes.items() if len(places) > 1]
+    assert not bad, show(bad)
+
+
+def test_people_have_different_names(data):
+    names = [p["name"] for p in data.erp["employee"] + data.erp["attendee"]]
+    assert len(set(names)) == len(names), [n for n, k in Counter(names).items() if k > 1]
 
 
 # ---------------------------------------------------------------- 各类用例的埋法与附加要求（3.4）

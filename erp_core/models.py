@@ -85,6 +85,7 @@ class MonthlySpend(BaseModel):
     category: str
     item_count: int
     total_amount: float
+    rule_hit_count: int
 
 
 class EmployeeHistory(BaseModel):
@@ -97,6 +98,8 @@ class ApproverStats(BaseModel):
     approved_count: int
     rejected_count: int
     reject_rate: float
+    over_limit_rate: float
+    overall_over_limit_rate: float
 
 
 class AttendeeRecord(BaseModel):
@@ -105,3 +108,43 @@ class AttendeeRecord(BaseModel):
     date: str
     merchant: str
     amount: float
+
+
+class Violation(BaseModel):
+    item_id: str
+    rule: str
+    level: Literal["warning", "error"]
+    amount: float  # 参与比较的金额：单笔口径为单价（住宿为每晚），合计口径为累计额
+    limit: float
+    threshold: float  # 被越过的那条线
+    policy_ref: str
+
+
+class ReviewFlag(BaseModel):
+    item_id: str
+    flag: Literal["official_attendee"]
+    policy_ref: str
+
+
+class RoutingHints(BaseModel):
+    context_check: bool
+    history_check: bool
+    reasons: list[str]
+
+
+class PolicyCheck(BaseModel):
+    report_id: str
+    violations: list[Violation]
+    duplicates: list[tuple[str, str]]  # (本单条目, 与它相同的最早一条)
+    missing_receipts: list[str]
+    review_flags: list[ReviewFlag]
+    routing_hints: RoutingHints
+
+    def hit_items(self):
+        """至少命中一条规则的条目。"""
+        return {
+            *(violation.item_id for violation in self.violations),
+            *(item_id for item_id, _ in self.duplicates),
+            *self.missing_receipts,
+            *(flag.item_id for flag in self.review_flags),
+        }

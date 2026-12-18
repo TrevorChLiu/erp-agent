@@ -2,7 +2,7 @@
 
 被审的单是 R-0002，提交于 2026-03-20 10:00。手写数据里特意放了此后才提交或批准的记录，工具不能返回它们。
 
-get_approver_stats 的超标率和 get_employee_history 的规则命中次数依赖政策引擎，留到阶段 1 测试。
+get_approver_stats 的超标率和 get_employee_history 的规则命中次数依赖政策引擎，在 tests/stage1 测试。
 """
 
 import json
@@ -10,14 +10,11 @@ import sqlite3
 
 import pytest
 
+from ..conftest import build
+from ..handmade import create_db, rows
 from . import contract as c
-from .conftest import build
 
 SECRET = "只有审计员知道的理由"
-
-
-def rows(table, columns, *values):
-    return [(table, dict(zip(columns.split(), row, strict=True))) for row in values]
 
 
 def item(item_id, report_id, day, category, cents, receipt_id=None):
@@ -114,22 +111,9 @@ def dump(path):
     return content
 
 
-def create_db(path):
-    schema = c.REPO / "erp_core" / "schema.sql"
-    if not schema.is_file():
-        pytest.fail("erp_core/schema.sql 不存在", pytrace=False)
-    con = sqlite3.connect(path)
-    con.executescript(schema.read_text(encoding="utf-8"))
-    for table, row in RECORDS:
-        con.execute(f"INSERT INTO {table} ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})", list(row.values()))
-    con.commit()
-    con.close()
-    return path
-
-
 @pytest.fixture(scope="session")
 def erp_db(tmp_path_factory):
-    return create_db(tmp_path_factory.mktemp("handmade") / "erp.db")
+    return create_db(tmp_path_factory.mktemp("handmade") / "erp.db", RECORDS)
 
 
 @pytest.fixture(scope="session")
@@ -295,7 +279,7 @@ def test_tools_are_read_only(server, erp_db, tmp_path):
     for tool, args in CALLS.items():
         server.call(tool, **args)
     # 与新建的库比较，而不是与调用前比较：前面的测试可能已经调用过工具
-    assert dump(erp_db) == dump(create_db(tmp_path / "fresh.db"))
+    assert dump(erp_db) == dump(create_db(tmp_path / "fresh.db", RECORDS))
 
 
 def test_tools_work_on_generated_data(start_server, tmp_path):

@@ -10,8 +10,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from .contract import ALL_SEEDS, REPO
-from .oracle import Oracle, read_db
+from .stage0.contract import ALL_SEEDS, REPO
+from .stage0.oracle import Oracle, read_db
 
 
 def build(seed, out, **env):

@@ -75,6 +75,7 @@ GIVEN_NAMES = (
     "明辉 晓东 建华 志强 丽娟 海燕 文博 思远 雨桐 佳怡 子涵 俊杰 慧敏 国栋 春梅 嘉豪 雪莹 永康 婷婷 立新 "
     "浩然 静怡 振宇 美玲 一鸣 欣悦 家伟 若曦 少华 诗涵 大鹏 晨曦"
 ).split()
+FULL_NAMES = tuple(surname + given for surname in SURNAMES for given in GIVEN_NAMES)
 DEPARTMENTS = ("销售一部", "销售二部", "销售三部", "交付部", "售前部", "市场部", "渠道部", "客户成功部")
 
 CUSTOMERS = {

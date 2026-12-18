@@ -69,7 +69,7 @@ class Report:
 
 def make_company(rng):
     """1 名总监、8 名经理、41 名员工。员工向经理报销，经理本期不报销。"""
-    names = rng.sample([s + g for s in ref.SURNAMES for g in ref.GIVEN_NAMES], 50)
+    names = rng.sample(ref.FULL_NAMES, 50)
     people = []
 
     def hire(grade, department, city, manager=None):
