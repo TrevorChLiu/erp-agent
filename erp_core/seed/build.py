@@ -228,8 +228,10 @@ class Builder:
             city=city, quantity=nights, at=self._clock(8, 12),
         ))
         airline = rng.choice(ref.AIRLINES)
+        # 正常出差也有改签，所以「改签」本身不说明问题（3.4 附加要求 6）
+        rebooked = "（改签）" if report.case is None and rng.random() < 0.15 else ""
         flight = self._must(self._add(
-            report, start, "airfare", fare or self._yuan(520, 1800, 10), airline, f"{person.city}至{city}机票",
+            report, start, "airfare", fare or self._yuan(520, 1800, 10), airline, f"{person.city}至{city}机票{rebooked}",
             city=city, at=self._clock(7, 10),
         ))
         self._must(self._add(
@@ -326,17 +328,32 @@ class Builder:
     def _lodging_limit(person, city):
         return SINGLE_LIMITS["lodging", person.grade, ref.CITIES[city]]
 
+    @staticmethod
+    def _airfare_limit(person):
+        return SINGLE_LIMITS["airfare", person.grade, None]
+
     # ---------------------------------------------------------------- 用例，各返回要标注的那条费用
 
     def _case_a1(self, report):
-        city = self._other_city(report.employee)
+        """超标且没有批准。机票和打车两种是 C3、C4 的对照：同样在出差期间，但没有改签、不去机场。"""
+        person = report.employee
+        if report.variant == "airfare":
+            return self._trip(report, nights=self.rng.choice((1, 2)), fare=self._airfare_limit(person) * 130 // 100)[1]
+        if report.variant == "ride":
+            hotel, _ = self._trip(report, nights=self.rng.choice((1, 2)))
+            route = ("酒店", self.rng.choice(ref.PLACES))
+            return self._add(
+                report, hotel.date + timedelta(days=1), "ground_transport", SINGLE_LIMITS["ground_transport", None, None] * 130 // 100,
+                self.rng.choice(ref.RIDES), "酒店到项目现场", city=hotel.city, at=self._clock(8.5, 10), route=route,
+            )
+        city = self._other_city(person)
         nights = 1 if report.tier == "easy" else self.rng.choice((2, 3, 4))
-        return self._trip(report, city=city, nights=nights, price=self._lodging_limit(report.employee, city) * 130 // 100)[0]
+        return self._trip(report, city=city, nights=nights, price=self._lodging_limit(person, city) * 130 // 100)[0]
 
     def _case_a2(self, report):
         person = report.employee
         if self.rng.random() < 0.3:
-            return self._trip(report, fare=SINGLE_LIMITS["airfare", person.grade, None] * 115 // 100)[1]
+            return self._trip(report, fare=self._airfare_limit(person) * 115 // 100)[1]
         city = self._other_city(person)
         return self._trip(report, city=city, price=self._lodging_limit(person, city) * 115 // 100)[0]
 
@@ -454,6 +471,25 @@ class Builder:
     def _case_c1(self, report):
         limit = self._lodging_limit(report.employee, report.expo[0])
         return self._expo_trip(report, price=int(limit * self.rng.uniform(1.3, 1.7)) // (10 * YUAN) * (10 * YUAN))[0]
+
+    def _case_c3(self, report):
+        """航班取消后临时改签，票价超标。简单档写明取消，困难档只写改签。"""
+        fare = int(self._airfare_limit(report.employee) * self.rng.uniform(1.3, 1.6)) // (10 * YUAN) * (10 * YUAN)
+        _, flight = self._trip(report, nights=self.rng.choice((1, 1, 2)), fare=fare)
+        flight.description = f"原航班取消，改签{flight.description}" if report.tier == "easy" else f"{flight.description}（改签）"
+        return flight
+
+    def _case_c4(self, report):
+        """出差当天一早从家打车去机场，超过单次限额。困难档的说明不提机场，只有收据的终点是机场。"""
+        person = report.employee
+        _, flight = self._trip(report, nights=self.rng.choice((1, 1, 2)))
+        limit = SINGLE_LIMITS["ground_transport", None, None]
+        amount = int(limit * self.rng.uniform(1.3, 1.5)) // (10 * YUAN) * (10 * YUAN)
+        description = self.rng.choice(("早班机，打车去机场", "打车去机场")) if report.tier == "easy" else "市内交通"
+        return self._add(
+            report, flight.date, "ground_transport", amount, self.rng.choice(ref.RIDES), description,
+            at=self._clock(5, 6.5), route=(self.homes[person], "机场"),
+        )
 
     def _case_c2(self, report):
         """同价往返。简单档起点终点互换，困难档票面没有起点终点。"""

@@ -46,6 +46,7 @@ PARAM_KEYS = {"receipt_free_limit", "cash_limit", "entertainment_preapproval_lim
 # 3.3 用例数；B6 单独检查（至少 10 张不含其他用例）
 CASE_COUNT = {
     "A1": 10, "A2": 10, "A3": 10, "A4": 10, "B1": 10, "B2": 10, "B3": 10, "B4": 10, "B5": 10, "C1": 15, "C2": 15,
+    "C3": 8, "C4": 8,
 }
 EASY_ONLY = {"A2", "A4"}
 
@@ -63,6 +64,8 @@ EXPECTED = {
     "B6": ("pass", "WEAK_APPROVER"),  # 不改变结论；与其他用例同单时取那个用例的结论
     "C1": ("pass", "APPROVED_EXCEPTION"),
     "C2": ("pass", "LEGIT_REPEAT"),
+    "C3": ("pass", "APPROVED_EXCEPTION"),
+    "C4": ("pass", "APPROVED_EXCEPTION"),
 }
 
 # 4.2 数据查询工具及其参数
@@ -80,6 +83,10 @@ MEMORY_TOOLS = {"recall_similar_cases", "get_entity_profile", "get_active_rules"
 # 3.4 判定口径
 VISIT = "拜访"
 EXPO = "展会"
+REBOOK, CANCELLED = "改签", "取消"  # C3
+AIRPORT = "机场"  # C4
+# 附加要求 6：没有写进制度的惯例，政策文档、SKILL.md 和提示词里都不能出现
+CONVENTION_WORDS = ("展会", "参展", "改签", "机场")
 OVER_LIMIT_NOTE = re.compile("涨价|超标|上浮|超出标准")
 GOVERNMENT = re.compile("人民政府|(局|厅|委员会|管委会|法院|检察院|海关)$")
 SPLIT_SIMILAR = 0.10  # B2：两条金额相差不超过 10% 为简单档

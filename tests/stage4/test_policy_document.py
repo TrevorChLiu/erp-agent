@@ -8,7 +8,7 @@ from deerflow_config.home import REPO, SKILL, SUBAGENTS
 from erp_core import policy_rag
 from erp_core.seed import reference as ref
 
-from ..stage0.contract import EXPECTED
+from ..stage0.contract import CONVENTION_WORDS, EXPECTED
 
 CLAUSES = {clause.ref: clause for clause in policy_rag.load_clauses()}
 EVERYTHING = "\n".join(f"{c.ref} {c.title}\n{c.text}" for c in CLAUSES.values())
@@ -73,10 +73,12 @@ def test_document_holds_the_standards(standard):
     assert standard in EVERYTHING
 
 
-def test_unwritten_practice_stays_unwritten():
-    """展会期间放行是惯例，不在制度里，只能靠记忆学会（3.4 附加要求 6）。"""
-    assert "展会" not in EVERYTHING and "参展" not in EVERYTHING
-    assert not re.findall(r"(?<![A-Za-z0-9])(?:%s)(?![A-Za-z0-9])" % "|".join(EXPECTED), EVERYTHING)
+@pytest.mark.parametrize("name", ["policy", *PROMPTS])
+def test_unwritten_practice_stays_unwritten(name):
+    """展会、改签、机场的放行是惯例，不在制度里，也不能写进提示词，只能靠记忆学会（3.4 附加要求 6）。"""
+    text = EVERYTHING if name == "policy" else PROMPTS[name]
+    assert not [word for word in CONVENTION_WORDS if word in text]
+    assert not re.findall(r"(?<![A-Za-z0-9])(?:%s)(?![A-Za-z0-9])" % "|".join(EXPECTED), text)
 
 
 @pytest.mark.parametrize("name", PROMPTS)

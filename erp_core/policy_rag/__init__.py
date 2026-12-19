@@ -5,6 +5,8 @@ from functools import cache
 from pathlib import Path
 from typing import NamedTuple
 
+from . import retrieval
+
 DOCUMENT = Path(__file__).with_name("policy.md")
 
 
@@ -12,6 +14,11 @@ class Clause(NamedTuple):
     ref: str  # 条款编号，如「差旅政策 3.2」
     title: str
     text: str
+
+
+def search(query, k=3):
+    """最相关的 k 条完整条款，都不相关时返回空列表。"""
+    return retrieval.search(load_clauses(), query, k)
 
 
 @cache

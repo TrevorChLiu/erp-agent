@@ -10,6 +10,10 @@ TEAMS = 8
 WEAK_TEAM_REPORTS, TEAM_REPORTS = 45, 35
 MIN_APPROVALS = 15  # B6：至少审批过这么多张
 MIN_ALONE_PER_TIER = 6  # 不含其他用例的 B6，每档至少这么多张；spec 要求 5，留一点余量
+CONVENTION_COUNT = 8  # C3、C4 各几张
+# C3、C4 落在弱审批人团队的比例。全落在普通团队会抬高全体超标率，弱审批人就达不到 B6 的倍数
+CONVENTION_WEAK_SHARE = 0.4
+A1_CONTRASTS = ["airfare", "airfare", "ride", "ride"]  # A1 简单档里与 C3、C4 对照的条目，其余为住宿
 
 
 class Conflict(Exception):
@@ -51,6 +55,7 @@ class Report:
     legit_ride: bool = False  # B5 员工的正当打车，用来防止「只认人」的捷径
     partners: list = field(default_factory=list)  # 用例涉及的更早的单：B3 的前两次、A3 困难档的原单
     expo: tuple | None = None
+    variant: str = "lodging"  # A1 超标的是哪一类费用
     rejected_at: datetime | None = None
     approved_at: datetime | None = None
     weak_approver: str | None = None  # B6 的难度档
@@ -64,7 +69,7 @@ class Report:
 
     @property
     def over_limit(self):
-        return self.case in ("A1", "A2", "C1")
+        return self.case in ("A1", "A2", "C1", "C3", "C4")
 
 
 def make_company(rng):
@@ -119,6 +124,7 @@ class Planner:
         self._repeated_across_reports()
         self._rides()
         self._over_limits()
+        self._conventions()
         self._place("A3", ["easy"] * 5)
         self._place("A4", ["easy"] * 10)
         for code, count in (("B1", 10), ("B2", 10), ("B4", 10), ("C2", 15)):
@@ -224,6 +230,16 @@ class Planner:
             for tier, stratum in zip(tiers, self._strata(10), strict=True):
                 [report] = self._pick(stratum)
                 report.employee, report.case, report.tier = people.pop(), code, tier
+        easy = [r for r in self.reports if r.case == "A1" and r.tier == "easy"]
+        for report, variant in zip(self.rng.sample(easy, len(A1_CONTRASTS)), A1_CONTRASTS, strict=True):
+            report.variant = variant
+
+    def _conventions(self):  # C3 C4，分散在整个期间
+        for code in ("C3", "C4"):
+            for tier, stratum in zip(self._tiers(CONVENTION_COUNT), self._strata(CONVENTION_COUNT), strict=True):
+                [report] = self._pick(stratum)
+                team = self.teams[self.rng.choice(self.weak)] if self.rng.random() < CONVENTION_WEAK_SHARE else self.others
+                report.employee, report.case, report.tier = self.rng.choice(team), code, tier
 
     # ---- 其余报销单、审批和 B6
 
@@ -272,6 +288,10 @@ class Planner:
             all_rate = sum(r.over_limit for r in everyone) * len(own)
             if own_rate and own_rate >= 2 * all_rate:
                 report.weak_approver = "easy" if own_rate >= 3 * all_rate else "hard"
+        for manager in self.weak:  # 附加要求 3：名下未超标的单不少于超标的单
+            own = [r for r in self.reports if r.employee.manager is manager]
+            if sum(r.over_limit for r in own) * 2 > len(own):
+                raise Conflict("弱审批人名下的超标单过多")
         alone = [r.weak_approver for r in self.reports if r.weak_approver and not r.case]
         if min(alone.count("easy"), alone.count("hard")) < MIN_ALONE_PER_TIER:
             raise Conflict("不含其他用例的 B6 不够")

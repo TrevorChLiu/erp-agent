@@ -409,22 +409,47 @@ def cases(data, oracle, code):
 
 @pytest.mark.parametrize("code, percent, level", [("A1", 130, ERROR), ("A2", 115, WARNING)])
 def test_over_limit_amounts(data, oracle, code, percent, level):
-    for _, item in cases(data, oracle, code):
+    for row, item in cases(data, oracle, code):
         [rate] = oracle.rates(item)["single"]
         assert oracle.level(item) == level
         assert abs(item["amount_cents"] * 100 - rate["limit_cents"] * percent * item["quantity"]) <= 100 * item["quantity"]
-        assert code != "A1" or item["category"] == "lodging"
+        assert code != "A1" or item["category"] == "lodging" or row["tier"] == "easy"
 
 
-def test_a1_includes_approved_trip_without_expo(data, oracle):
-    """附加要求 6：否则只要有已获批的出差就放行，也能答对全部 C1。"""
-    approved = [
-        item["id"] for row, item in cases(data, oracle, "A1")
-        for trip in oracle.trips_on(item["employee_id"], item["date"])
-        if trip["city"] == item["city"] and trip["approved_at"]
-        and trip["approved_at"] <= oracle.reports[row["report_id"]]["submitted_at"]
+def approved_trips(oracle, row, item):
+    return [
+        t for t in oracle.trips_on(item["employee_id"], item["date"])
+        if t["approved_at"] and t["approved_at"] <= oracle.reports[row["report_id"]]["submitted_at"]
     ]
-    assert approved
+
+
+def test_a1_holds_a_contrast_for_each_convention(data, oracle):
+    """附加要求 6：每种惯例都有同样在已获批出差期间、却应退回的超标，否则「出差期间超标一律放行」也能全对。"""
+    contrasts = Counter(
+        item["category"] for row, item in cases(data, oracle, "A1")
+        if approved_trips(oracle, row, item)
+        and not any(c.OVER_LIMIT_NOTE.search(t["approval_note"] or "") for t in approved_trips(oracle, row, item))
+    )
+    assert contrasts["lodging"] >= 1 and contrasts["airfare"] == 2 and contrasts["ground_transport"] == 2, contrasts
+
+
+@pytest.mark.parametrize("code, category, highest", [("C3", "airfare", 160), ("C4", "ground_transport", 150)])
+def test_conventions_are_clear_over_limit_on_trips(data, oracle, code, category, highest):
+    """C3、C4 明确超过错误线，又不至于离谱，并且都在已获批的出差期间。"""
+    for row, item in cases(data, oracle, code):
+        [rate] = oracle.rates(item)["single"]
+        assert item["category"] == category and oracle.level(item) == ERROR
+        assert item["amount_cents"] * 100 <= rate["limit_cents"] * highest
+        assert approved_trips(oracle, row, item), item["id"]
+
+
+def test_convention_words_also_appear_in_normal_reports(data, oracle):
+    """附加要求 6：改签和机场在正常单里也有，单看这两个词不能判断。"""
+    labelled = {row["item_id"] for row in data.truth}
+    normal = [i for i in oracle.items.values() if i["id"] not in labelled and oracle.level(i) == 0]
+    route = lambda i: (i["receipt"].get("origin") or "") + (i["receipt"].get("destination") or "")
+    assert sum(i["category"] == "airfare" and c.REBOOK in i["description"] for i in normal) >= 3
+    assert sum(i["category"] == "ground_transport" and c.AIRPORT in i["description"] + route(i) for i in normal) >= 10
 
 
 def test_c1_comes_from_two_expos(data, oracle):

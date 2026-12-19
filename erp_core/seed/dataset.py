@@ -37,6 +37,8 @@ EXPECTED = {
     "B5": ("escalate", "OFF_HOURS_RIDE"),
     "C1": ("pass", "APPROVED_EXCEPTION"),
     "C2": ("pass", "LEGIT_REPEAT"),
+    "C3": ("pass", "APPROVED_EXCEPTION"),
+    "C4": ("pass", "APPROVED_EXCEPTION"),
 }
 
 

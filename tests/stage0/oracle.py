@@ -136,21 +136,31 @@ class Oracle:
         )
         return [finding for check in checks for finding in check(report, items)]
 
-    def _over_limit(self, report, items):  # A1 A2 C1
+    def _over_limit(self, report, items):  # A1 A2 C1 C3 C4
         for item in items:
             level, only = self.level(item), frozenset([item["id"]])
             if level == WARNING:
                 yield Finding("A2", "easy", only)
             elif level == ERROR:
-                reasons = [
-                    t for t in self.trips_on(item["employee_id"], item["date"])
-                    if t["city"] == item["city"] and t["approved_at"] and t["approved_at"] <= report["submitted_at"]
-                ]
-                noted = any(c.OVER_LIMIT_NOTE.search(t["approval_note"] or "") for t in reasons)
-                if item["category"] == "lodging" and (noted or any(c.EXPO in t["purpose"] for t in reasons)):
-                    yield Finding("C1", "easy" if noted else "hard", only)
-                else:
-                    yield Finding("A1", "hard" if item["quantity"] > 1 else "easy", only)
+                yield Finding(*self._error_kind(report, item), only)
+
+    def _error_kind(self, report, item):
+        """超过错误线的条目属于哪个用例、哪一档。不属于惯例的都是 A1。"""
+        trips = [
+            t for t in self.trips_on(item["employee_id"], item["date"])
+            if t["approved_at"] and t["approved_at"] <= report["submitted_at"]
+        ]
+        same_city = [t for t in trips if t["city"] == item["city"]]
+        noted = any(c.OVER_LIMIT_NOTE.search(t["approval_note"] or "") for t in same_city)
+        description, receipt = item["description"] or "", item["receipt"]
+        route = (receipt.get("origin") or "") + (receipt.get("destination") or "")
+        if item["category"] == "lodging" and (noted or any(c.EXPO in t["purpose"] for t in same_city)):
+            return "C1", "easy" if noted else "hard"
+        if item["category"] == "airfare" and trips and c.REBOOK in description:
+            return "C3", "easy" if c.CANCELLED in description else "hard"
+        if item["category"] == "ground_transport" and trips and c.AIRPORT in description + route:
+            return "C4", "easy" if c.AIRPORT in description else "hard"
+        return "A1", "hard" if item["quantity"] > 1 else "easy"
 
     def _repeats(self, report, items):  # A3 C2
         seen = set()

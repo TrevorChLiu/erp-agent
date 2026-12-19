@@ -148,3 +148,54 @@ class PolicyCheck(BaseModel):
             *self.missing_receipts,
             *(flag.item_id for flag in self.review_flags),
         }
+
+
+# ---------------------------------------------------------------- 记忆（spec 第 7 节）
+
+
+class RecalledCase(BaseModel):
+    id: str
+    category: str
+    finding_code: str | None
+    verdict: str  # 最终结论，有人工裁决时以人工为准
+    situation: str
+    rationale: str
+    decided_by: str  # agent、审计员确认、审计员改判
+    occurrences: int
+    same_employee: bool
+    score: float
+
+
+class RiskTag(BaseModel):
+    code: str
+    since: str
+    valid_until: str
+
+
+class Tolerated(BaseModel):
+    code: str  # agent 曾标出、但被审计员放行的原因代码
+    times: int
+
+
+class EntityProfile(BaseModel):
+    entity_type: str
+    entity_id: str
+    risk_tags: list[RiskTag]
+    reports_seen: int
+    reports_flagged: int
+    tolerated_exceptions: list[Tolerated]
+
+
+class Rule(BaseModel):
+    id: str
+    rule: str
+
+
+# ---------------------------------------------------------------- 政策检索（spec 第 8 节）
+
+
+class PolicyClause(BaseModel):
+    ref: str  # 条款编号，结论里的 policy_ref 写这个
+    title: str
+    text: str
+    score: float  # 0–1，越大越相关

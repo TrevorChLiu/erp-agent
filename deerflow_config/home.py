@@ -21,16 +21,49 @@ SUBAGENTS = {  # 子 agent → (派工时给 lead 看的说明, 工具白名单)
     "history-check": ("历史模式：审批人是否流于形式，员工是否屡次违规", ["get_report", "get_employee", "get_employee_history", "get_approver_stats"]),
 }
 LEAD_TOOLS = ["task", "submit_decision"]
-ALLOWED_TOOLS = sorted({*LEAD_TOOLS, *(tool for _, tools in SUBAGENTS.values() for tool in tools)})
+GROUPS = ("G0", "G1", "G2")  # spec 9.1：只有 agent、加政策检索、再加记忆
+WITH_POLICY, WITH_MEMORY = ("G1", "G2"), ("G2",)
+# 各组额外开放的工具，lead 可以用全部
+POLICY_TOOLS = {name: ["search_policy"] for name in SUBAGENTS}
+MEMORY_TOOLS = {"compliance-check": ["get_active_rules"], "history-check": ["recall_similar_cases", "get_entity_profile"]}
+PROMPTS = REPO / "deerflow_config" / "prompts"
 
 SOUL = "你是财务审计员，严谨、克制，只依据记录下结论。用中文回答。收到报销单号后，按 expense-audit 技能完成审计。"
 
 
-def write_home(target, erp_db, run_id, *, model="deepseek-flash", api_base="https://api.deepseek.com", workers=1):
+def _extras(group):
+    """(提示词目录, 额外的工具) 按组叠加：G1 加政策检索，G2 再加记忆。"""
+    return [("policy", POLICY_TOOLS)] * (group in WITH_POLICY) + [("memory", MEMORY_TOOLS)] * (group in WITH_MEMORY)
+
+
+def subagent_tools(group):
+    return {name: tools + [t for _, extra in _extras(group) for t in extra.get(name, [])] for name, (_, tools) in SUBAGENTS.items()}
+
+
+def allowed_tools(group):
+    extra = {tool for _, tools in _extras(group) for names in tools.values() for tool in names}
+    return sorted({*LEAD_TOOLS, *(tool for tools in subagent_tools(group).values() for tool in tools), *extra})
+
+
+def prompt(name, group):
+    """子 agent 的说明。G1、G2 在末尾按组加上查政策、用历史案例的方法。"""
+    return (PROMPTS / f"{name}.md").read_text(encoding="utf-8") + sections(name, group)
+
+
+def sections(name, group):
+    found = [PROMPTS / folder / f"{name}.md" for folder, _ in _extras(group)]
+    return "".join(path.read_text(encoding="utf-8") for path in found if path.is_file())
+
+
+def write_home(target, erp_db, run_id, *, group="G0", memory_db=None, model="deepseek-flash", api_base="https://api.deepseek.com", workers=1):
     """在 target 生成配置，返回启动 DeerFlow 所需的环境变量。API key 只写变量名，不写值。"""
+    if group not in GROUPS:
+        raise ValueError(f"实验组应为 {'、'.join(GROUPS)} 之一，收到 {group}")
+    if (group in WITH_MEMORY) != (memory_db is not None):
+        raise ValueError("只有带记忆的实验组需要、并且必须提供 memory_db")
     target = Path(target).resolve()
-    _write(target / "config.yaml", _json(_config(target, model, api_base, workers)))  # JSON 也是合法的 YAML
-    _write(target / "extensions_config.json", _json(_extensions(erp_db, run_id)))
+    _write(target / "config.yaml", _json(_config(target, model, api_base, workers, group)))  # JSON 也是合法的 YAML
+    _write(target / "extensions_config.json", _json(_extensions(erp_db, run_id, group, memory_db)))
     agent = target / "state" / "agents" / AGENT
     _write(agent / "config.yaml", _json({
         "name": AGENT, "description": "费用报销审计员", "skills": [SKILL], "allowed_subagents": list(SUBAGENTS),
@@ -39,6 +72,8 @@ def write_home(target, erp_db, run_id, *, model="deepseek-flash", api_base="http
     _write(agent / "SOUL.md", SOUL)
     (target / "skills" / "public").mkdir(parents=True, exist_ok=True)
     shutil.copytree(REPO / "skills" / SKILL, target / "skills" / "custom" / SKILL, dirs_exist_ok=True)
+    skill = target / "skills" / "custom" / SKILL / "SKILL.md"  # SKILL.md 主体各组相同，G1、G2 在末尾加几节
+    skill.write_text(skill.read_text(encoding="utf-8") + sections("lead", group), encoding="utf-8")
     return {
         "DEER_FLOW_PROJECT_ROOT": str(target),
         "DEER_FLOW_HOME": str(target / "state"),
@@ -47,7 +82,7 @@ def write_home(target, erp_db, run_id, *, model="deepseek-flash", api_base="http
     }
 
 
-def _config(target, model, api_base, workers):
+def _config(target, model, api_base, workers, group):
     def thinking(state):
         return {"extra_body": {"thinking": {"type": state}}}
 
@@ -75,7 +110,7 @@ def _config(target, model, api_base, workers):
             "default_role": "user",
             "provider": {
                 "use": "deerflow.authz.rbac:RbacAuthorizationProvider",
-                "config": {"roles": {"user": {"tools": {"allow": ALLOWED_TOOLS}}}},
+                "config": {"roles": {"user": {"tools": {"allow": allowed_tools(group)}}}},
             },
         },
         "sandbox": {"use": "deerflow.sandbox.local:LocalSandboxProvider"},
@@ -90,20 +125,20 @@ def _config(target, model, api_base, workers):
             "custom_agents": {
                 name: {
                     "description": description,
-                    "system_prompt": (REPO / "deerflow_config" / "prompts" / f"{name}.md").read_text(encoding="utf-8"),
-                    "tools": tools,
+                    "system_prompt": prompt(name, group),
+                    "tools": subagent_tools(group)[name],
                     "skills": [],
                     "thinking_enabled": True,
                     "max_turns": 20,
                     "timeout_seconds": 300,
                 }
-                for name, (description, tools) in SUBAGENTS.items()
+                for name, (description, _) in SUBAGENTS.items()
             },
         },
     }
 
 
-def _extensions(erp_db, run_id):
+def _extensions(erp_db, run_id, group, memory_db):
     python = REPO / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     return {
         "mcpServers": {
@@ -113,7 +148,10 @@ def _extensions(erp_db, run_id):
                 "command": str(python),
                 "args": ["-m", "mcp_server.server"],
                 "cwd": str(REPO),
-                "env": {"ERP_DB_PATH": str(Path(erp_db).resolve()), "RUN_ID": run_id},
+                "env": {
+                    "ERP_DB_PATH": str(Path(erp_db).resolve()), "RUN_ID": run_id, "AUDIT_GROUP": group,
+                    **({"MEMORY_DB_PATH": str(Path(memory_db).resolve())} if memory_db else {}),
+                },
                 "tool_name_prefix": False,  # 否则工具名会变成 erp_get_report
                 "description": "报销单、员工、出差、日历和审批记录的查询，政策规则检查，提交审计结论",
             },

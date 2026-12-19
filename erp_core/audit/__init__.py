@@ -2,6 +2,6 @@
 
 from .call_log import CallLog
 from .decision import tool_schema
-from .submit import SubmitResult, save_failure, submit_decision
+from .submit import SubmitResult, save_failure, save_human_ruling, submit_decision
 
-__all__ = ["CallLog", "SubmitResult", "save_failure", "submit_decision", "tool_schema"]
+__all__ = ["CallLog", "SubmitResult", "save_failure", "save_human_ruling", "submit_decision", "tool_schema"]

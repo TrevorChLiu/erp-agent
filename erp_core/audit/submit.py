@@ -36,7 +36,7 @@ class Hit(NamedTuple):
     codes: set
 
 
-def submit_decision(snapshot, log, payload):
+def submit_decision(snapshot, log, payload, memory=None):
     report_id = snapshot.report["id"]
     calls = log.calls(report_id)
     errors, evidence, decision = [], [], None
@@ -52,6 +52,9 @@ def submit_decision(snapshot, log, payload):
     final = not errors or failed_submissions(calls) + 1 >= MAX_ATTEMPTS
     if not errors:
         _save_decision(snapshot, log.run_id, decision)
+        if memory:  # 写入由代码完成，不依赖 agent 记得去调用
+            memory.remember_decision(snapshot, decision, snapshot.as_of)
+            memory.mark_used(snapshot.report["id"], decision.precedents, snapshot.as_of)
     elif final:
         save_failure(snapshot, log.run_id, "invalid_output", "结论两次未通过校验，转人工处理", errors=errors, submitted=payload)
     result = SubmitResult(accepted=not errors, final=final, errors=errors)
@@ -64,6 +67,10 @@ def submit_decision(snapshot, log, payload):
 def save_failure(snapshot, run_id, status, reason, **details):
     """没有得到合格结论的单，一律升级人工，并注明原因，评测时单独统计。"""
     _insert(snapshot, run_id, "escalate", None, reason, {"status": status, **details})
+
+
+def save_human_ruling(snapshot, run_id, verdict, reason, *, reason_code=None, item_id=None):
+    _insert(snapshot, run_id, verdict, reason_code, reason, {"status": "ok", "item_id": item_id}, source="human")
 
 
 # ---------------------------------------------------------------- 逐项检查，各返回问题列表
@@ -165,12 +172,12 @@ def _save_decision(snapshot, run_id, decision):
     )
 
 
-def _insert(snapshot, run_id, verdict, reason_code, reason, payload):
+def _insert(snapshot, run_id, verdict, reason_code, reason, payload, source="agent"):
     snapshot.con.execute(
         "INSERT INTO audit_decision (id, run_id, report_id, source, verdict, reason_code, reason, payload_json, effective_at, created_at) "
-        "VALUES (?, ?, ?, 'agent', ?, ?, ?, ?, ?, ?)",
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
-            f"AD-{uuid4().hex[:12]}", run_id, snapshot.report["id"], verdict, reason_code, reason, json.dumps(payload, ensure_ascii=False),
+            f"AD-{uuid4().hex[:12]}", run_id, snapshot.report["id"], source, verdict, reason_code, reason, json.dumps(payload, ensure_ascii=False),
             snapshot.as_of, datetime.now().astimezone().isoformat(timespec="seconds"),
         ),
     )

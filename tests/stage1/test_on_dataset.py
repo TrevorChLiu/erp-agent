@@ -13,7 +13,7 @@ from ..stage0 import contract as c
 
 # 每类用例应当引起的命中；None 表示引擎看不出来，要靠 agent
 EXPECTED_HIT = {
-    "A1": "error", "A2": "warning", "A3": "duplicate", "A4": "missing_receipt", "C1": "error", "C2": "duplicate",
+    "A1": "error", "A2": "warning", "A3": "duplicate", "A4": "missing_receipt", "C1": "error", "C2": "duplicate", "C3": "error", "C4": "error",
     "B1": None, "B2": None, "B3": None, "B5": None, "B6": None,
 }
 
@@ -55,7 +55,7 @@ def test_hits_equal_labels(data, checks):
 
 def test_routing_never_skips_the_agent_that_is_needed(data, checks):
     """6.2 中负责各类异常的子 agent，必须在派工提示里。"""
-    needs = {"context_check": {"B1", "B2", "B3", "B5", "C1", "C2"}, "history_check": {"B3", "B5", "B6"}}
+    needs = {"context_check": {"B1", "B2", "B3", "B5", "C1", "C2", "C3", "C4"}, "history_check": {"B3", "B5", "B6"}}
     missed = [
         (row["report_id"], row["anomaly_code"], agent)
         for row in data.truth for agent, codes in needs.items()
