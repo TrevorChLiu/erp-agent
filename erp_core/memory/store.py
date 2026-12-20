@@ -69,6 +69,10 @@ CREATE TABLE IF NOT EXISTS rule_citation (  -- 哪张单的结论依据了哪条
     report_id TEXT NOT NULL,
     PRIMARY KEY (rule_id, report_id)
 );
+CREATE TABLE IF NOT EXISTS id_counter (  -- 已用过的最大编号。合并会删案例，按条数编号会撞号
+    tbl   TEXT PRIMARY KEY,
+    value INTEGER NOT NULL
+);
 """
 
 # 初始值，可在开发集上调整
@@ -157,8 +161,7 @@ class Memory:
 
     def _new_episode(self, con, report, item, trips, events, as_of, *, code, verdict, rationale, source, agent_code, agent_verdict):
         summary = describe_item(report, item, trips, events) if item else describe_report(report)
-        number = con.execute("SELECT count(*) FROM episodic_memory").fetchone()[0] + 1
-        episode_id = f"ep-{number:04d}"
+        episode_id = _next_id(con, "episodic_memory", "ep")
         con.execute(
             "INSERT INTO episodic_memory (id, report_ids, employee_id, entity_ids, category, item_id, agent_code, agent_verdict, finding_code, "
             "verdict, situation_summary, embedding, rationale, source, weight, created_at, updated_at) VALUES "
@@ -234,13 +237,13 @@ class Memory:
         ).fetchone()
         if exists or contrary or sum(row["occurrences"] for row in overrides) < RULE_MIN_OVERRIDES:
             return
-        number = con.execute("SELECT count(*) FROM procedural_memory").fetchone()[0] + 1
+        rule_id = _next_id(con, "procedural_memory", "pr")
         examples = "；".join(f"{row['id']}：{row['situation_summary']}，理由：{row['rationale']}" for row in overrides[:5])
         text = f"类别为{case['category']}、agent 判为 {case['agent_code']} 的情况，审计员已 {len(overrides)} 次改判为 {case['verdict']}。案例：{examples}"
         con.execute(
             "INSERT INTO procedural_memory (id, category, finding_code, verdict, rule_text, source_episodes, status, created_at) "
             "VALUES (?, ?, ?, ?, ?, ?, 'candidate', ?)",
-            (f"pr-{number:04d}", *key, case["verdict"], text, json.dumps([row["id"] for row in overrides]), as_of),
+            (rule_id, *key, case["verdict"], text, json.dumps([row["id"] for row in overrides]), as_of),
         )
 
     def _overturned_rules(self, con, report_id, verdict):
@@ -331,6 +334,14 @@ class Memory:
     @staticmethod
     def _episodes(con):
         return con.execute("SELECT * FROM episodic_memory ORDER BY id").fetchall()
+
+
+def _next_id(con, table, prefix):
+    """只增不减的编号，删掉的不再使用。旧的记忆库没有计数时，从现有的最大编号接着数。"""
+    row = con.execute("SELECT value FROM id_counter WHERE tbl = ?", (table,)).fetchone()
+    last = row[0] if row else con.execute(f"SELECT coalesce(max(CAST(substr(id, 4) AS INTEGER)), 0) FROM {table}").fetchone()[0]
+    con.execute("INSERT OR REPLACE INTO id_counter VALUES (?, ?)", (table, last + 1))
+    return f"{prefix}-{last + 1:04d}"
 
 
 def _take_turns(rankings):

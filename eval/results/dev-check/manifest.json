@@ -1,0 +1,51 @@
+{
+  "name": "dev-check",
+  "fingerprint": "8d0b91718bcd60df",
+  "commit": "404944429c5e681afa8be94e1403818b0dc62a22",
+  "uncommitted_changes": true,
+  "deerflow_commit": "9a6a6089b1b911595edbb06b3809a07440abde27",
+  "model": "deepseek-flash",
+  "api_base": "https://api.deepseek.com",
+  "workers": 3,
+  "limit": 50,
+  "recursion_limit": 200,
+  "data": "dev",
+  "datasets": {
+    "dev": "C:\\Users\\19364\\Desktop\\erp-agent\\data\\dev"
+  },
+  "groups": [
+    "G1",
+    "G2"
+  ],
+  "runs": [
+    {
+      "run_id": "dev-check-dev-G1-1",
+      "label": "dev",
+      "group": "G1",
+      "repeat": 1
+    },
+    {
+      "run_id": "dev-check-dev-G2-1",
+      "label": "dev",
+      "group": "G2",
+      "repeat": 1
+    }
+  ],
+  "config_files": [
+    "skills/expense-audit/SKILL.md",
+    "erp_core/policy_rag/policy.md",
+    "deerflow_config/home.py",
+    "deerflow_config/deepseek.py",
+    "deerflow_config/prompts/compliance-check.md",
+    "deerflow_config/prompts/context-check.md",
+    "deerflow_config/prompts/history-check.md",
+    "deerflow_config/prompts/memory/compliance-check.md",
+    "deerflow_config/prompts/memory/history-check.md",
+    "deerflow_config/prompts/memory/lead.md",
+    "deerflow_config/prompts/policy/compliance-check.md",
+    "deerflow_config/prompts/policy/context-check.md",
+    "deerflow_config/prompts/policy/history-check.md",
+    "deerflow_config/prompts/policy/lead.md"
+  ],
+  "started_at": "2026-12-20T03:53:48+00:00"
+}

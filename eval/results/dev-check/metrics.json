@@ -1,0 +1,2224 @@
+{
+  "runs": {
+    "dev-check-dev-G1-1": {
+      "label": "dev",
+      "group": "G1",
+      "repeat": 1,
+      "summary": {
+        "reports": 50,
+        "recall": {
+          "all": {
+            "all": [
+              13,
+              13
+            ],
+            "easy": [
+              7,
+              7
+            ],
+            "hard": [
+              6,
+              6
+            ]
+          },
+          "A1": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              0,
+              0
+            ],
+            "hard": [
+              2,
+              2
+            ]
+          },
+          "A3": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              1,
+              1
+            ]
+          },
+          "A4": {
+            "all": [
+              1,
+              1
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B1": {
+            "all": [
+              1,
+              1
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B2": {
+            "all": [
+              1,
+              1
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B3": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              2,
+              2
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B4": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              0,
+              0
+            ],
+            "hard": [
+              2,
+              2
+            ]
+          },
+          "B5": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              1,
+              1
+            ]
+          }
+        },
+        "strict_recall": {
+          "all": {
+            "all": [
+              12,
+              13
+            ],
+            "easy": [
+              6,
+              7
+            ],
+            "hard": [
+              6,
+              6
+            ]
+          },
+          "A1": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              0,
+              0
+            ],
+            "hard": [
+              2,
+              2
+            ]
+          },
+          "A3": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              1,
+              1
+            ]
+          },
+          "A4": {
+            "all": [
+              1,
+              1
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B1": {
+            "all": [
+              1,
+              1
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B2": {
+            "all": [
+              1,
+              1
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B3": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              2,
+              2
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B4": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              0,
+              0
+            ],
+            "hard": [
+              2,
+              2
+            ]
+          },
+          "B5": {
+            "all": [
+              1,
+              2
+            ],
+            "easy": [
+              0,
+              1
+            ],
+            "hard": [
+              1,
+              1
+            ]
+          }
+        },
+        "b_recall": {
+          "all": [
+            8,
+            8
+          ],
+          "easy": [
+            5,
+            5
+          ],
+          "hard": [
+            3,
+            3
+          ]
+        },
+        "a2_correct": [
+          2,
+          2
+        ],
+        "b6_recall": [
+          0,
+          0
+        ],
+        "c_false_alarm": {
+          "all": [
+            3,
+            5
+          ],
+          "easy": [
+            2,
+            3
+          ],
+          "hard": [
+            1,
+            2
+          ],
+          "C1": [
+            0,
+            0
+          ],
+          "C2": [
+            0,
+            2
+          ],
+          "C3": [
+            2,
+            2
+          ],
+          "C4": [
+            1,
+            1
+          ]
+        },
+        "normal_false_alarm": [
+          0,
+          30
+        ],
+        "escalation_rate": [
+          8,
+          50
+        ],
+        "invalid_output_rate": [
+          0,
+          50
+        ],
+        "evidence_valid_rate": [
+          83,
+          83
+        ],
+        "cost": {
+          "input_tokens": 138378,
+          "output_tokens": 13439,
+          "seconds": 40.8
+        }
+      }
+    },
+    "dev-check-dev-G2-1": {
+      "label": "dev",
+      "group": "G2",
+      "repeat": 1,
+      "summary": {
+        "reports": 50,
+        "recall": {
+          "all": {
+            "all": [
+              13,
+              13
+            ],
+            "easy": [
+              7,
+              7
+            ],
+            "hard": [
+              6,
+              6
+            ]
+          },
+          "A1": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              0,
+              0
+            ],
+            "hard": [
+              2,
+              2
+            ]
+          },
+          "A3": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              1,
+              1
+            ]
+          },
+          "A4": {
+            "all": [
+              1,
+              1
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B1": {
+            "all": [
+              1,
+              1
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B2": {
+            "all": [
+              1,
+              1
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B3": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              2,
+              2
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B4": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              0,
+              0
+            ],
+            "hard": [
+              2,
+              2
+            ]
+          },
+          "B5": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              1,
+              1
+            ]
+          }
+        },
+        "strict_recall": {
+          "all": {
+            "all": [
+              13,
+              13
+            ],
+            "easy": [
+              7,
+              7
+            ],
+            "hard": [
+              6,
+              6
+            ]
+          },
+          "A1": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              0,
+              0
+            ],
+            "hard": [
+              2,
+              2
+            ]
+          },
+          "A3": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              1,
+              1
+            ]
+          },
+          "A4": {
+            "all": [
+              1,
+              1
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B1": {
+            "all": [
+              1,
+              1
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B2": {
+            "all": [
+              1,
+              1
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B3": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              2,
+              2
+            ],
+            "hard": [
+              0,
+              0
+            ]
+          },
+          "B4": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              0,
+              0
+            ],
+            "hard": [
+              2,
+              2
+            ]
+          },
+          "B5": {
+            "all": [
+              2,
+              2
+            ],
+            "easy": [
+              1,
+              1
+            ],
+            "hard": [
+              1,
+              1
+            ]
+          }
+        },
+        "b_recall": {
+          "all": [
+            8,
+            8
+          ],
+          "easy": [
+            5,
+            5
+          ],
+          "hard": [
+            3,
+            3
+          ]
+        },
+        "a2_correct": [
+          2,
+          2
+        ],
+        "b6_recall": [
+          0,
+          0
+        ],
+        "c_false_alarm": {
+          "all": [
+            3,
+            5
+          ],
+          "easy": [
+            2,
+            3
+          ],
+          "hard": [
+            1,
+            2
+          ],
+          "C1": [
+            0,
+            0
+          ],
+          "C2": [
+            0,
+            2
+          ],
+          "C3": [
+            2,
+            2
+          ],
+          "C4": [
+            1,
+            1
+          ]
+        },
+        "normal_false_alarm": [
+          1,
+          30
+        ],
+        "escalation_rate": [
+          9,
+          50
+        ],
+        "invalid_output_rate": [
+          1,
+          50
+        ],
+        "evidence_valid_rate": [
+          77,
+          77
+        ],
+        "cost": {
+          "input_tokens": 186762,
+          "output_tokens": 16657,
+          "seconds": 49.9
+        }
+      }
+    }
+  },
+  "groups": {
+    "G1": {
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          13,
+          13
+        ],
+        "runs": 1
+      },
+      "recall.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          7,
+          7
+        ],
+        "runs": 1
+      },
+      "recall.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          6,
+          6
+        ],
+        "runs": 1
+      },
+      "recall.A1": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.A1.easy": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "recall.A1.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.A3": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.A3.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.A3.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.A4": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.A4.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.A4.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "recall.B1": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.B1.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.B1.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "recall.B2": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.B2.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.B2.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "recall.B3": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.B3.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.B3.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "recall.B4": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.B4.easy": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "recall.B4.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.B5": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.B5.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.B5.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall": {
+        "mean": 0.9230769230769231,
+        "min": 0.9230769230769231,
+        "max": 0.9230769230769231,
+        "pooled": [
+          12,
+          13
+        ],
+        "runs": 1
+      },
+      "strict_recall.easy": {
+        "mean": 0.8571428571428571,
+        "min": 0.8571428571428571,
+        "max": 0.8571428571428571,
+        "pooled": [
+          6,
+          7
+        ],
+        "runs": 1
+      },
+      "strict_recall.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          6,
+          6
+        ],
+        "runs": 1
+      },
+      "strict_recall.A1": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.A1.easy": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "strict_recall.A1.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.A3": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.A3.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.A3.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.A4": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.A4.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.A4.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "strict_recall.B1": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.B1.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.B1.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "strict_recall.B2": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.B2.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.B2.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "strict_recall.B3": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.B3.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.B3.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "strict_recall.B4": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.B4.easy": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "strict_recall.B4.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.B5": {
+        "mean": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "pooled": [
+          1,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.B5.easy": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "pooled": [
+          0,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.B5.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "b_recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          8,
+          8
+        ],
+        "runs": 1
+      },
+      "b_recall.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          5,
+          5
+        ],
+        "runs": 1
+      },
+      "b_recall.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          3,
+          3
+        ],
+        "runs": 1
+      },
+      "a2_correct": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "b6_recall": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "c_false_alarm": {
+        "mean": 0.6,
+        "min": 0.6,
+        "max": 0.6,
+        "pooled": [
+          3,
+          5
+        ],
+        "runs": 1
+      },
+      "c_false_alarm.easy": {
+        "mean": 0.6666666666666666,
+        "min": 0.6666666666666666,
+        "max": 0.6666666666666666,
+        "pooled": [
+          2,
+          3
+        ],
+        "runs": 1
+      },
+      "c_false_alarm.hard": {
+        "mean": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "pooled": [
+          1,
+          2
+        ],
+        "runs": 1
+      },
+      "c_false_alarm.C1": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "c_false_alarm.C2": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "pooled": [
+          0,
+          2
+        ],
+        "runs": 1
+      },
+      "c_false_alarm.C3": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "c_false_alarm.C4": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "normal_false_alarm": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "pooled": [
+          0,
+          30
+        ],
+        "runs": 1
+      },
+      "escalation_rate": {
+        "mean": 0.16,
+        "min": 0.16,
+        "max": 0.16,
+        "pooled": [
+          8,
+          50
+        ],
+        "runs": 1
+      },
+      "invalid_output_rate": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "pooled": [
+          0,
+          50
+        ],
+        "runs": 1
+      },
+      "evidence_valid_rate": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          83,
+          83
+        ],
+        "runs": 1
+      },
+      "cost.input_tokens": {
+        "mean": 138378.0,
+        "min": 138378,
+        "max": 138378,
+        "runs": 1
+      },
+      "cost.output_tokens": {
+        "mean": 13439.0,
+        "min": 13439,
+        "max": 13439,
+        "runs": 1
+      },
+      "cost.seconds": {
+        "mean": 40.8,
+        "min": 40.8,
+        "max": 40.8,
+        "runs": 1
+      }
+    },
+    "G2": {
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          13,
+          13
+        ],
+        "runs": 1
+      },
+      "recall.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          7,
+          7
+        ],
+        "runs": 1
+      },
+      "recall.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          6,
+          6
+        ],
+        "runs": 1
+      },
+      "recall.A1": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.A1.easy": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "recall.A1.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.A3": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.A3.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.A3.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.A4": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.A4.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.A4.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "recall.B1": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.B1.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.B1.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "recall.B2": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.B2.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.B2.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "recall.B3": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.B3.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.B3.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "recall.B4": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.B4.easy": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "recall.B4.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.B5": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "recall.B5.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "recall.B5.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          13,
+          13
+        ],
+        "runs": 1
+      },
+      "strict_recall.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          7,
+          7
+        ],
+        "runs": 1
+      },
+      "strict_recall.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          6,
+          6
+        ],
+        "runs": 1
+      },
+      "strict_recall.A1": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.A1.easy": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "strict_recall.A1.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.A3": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.A3.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.A3.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.A4": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.A4.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.A4.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "strict_recall.B1": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.B1.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.B1.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "strict_recall.B2": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.B2.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.B2.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "strict_recall.B3": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.B3.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.B3.hard": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "strict_recall.B4": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.B4.easy": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "strict_recall.B4.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.B5": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "strict_recall.B5.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "strict_recall.B5.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "b_recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          8,
+          8
+        ],
+        "runs": 1
+      },
+      "b_recall.easy": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          5,
+          5
+        ],
+        "runs": 1
+      },
+      "b_recall.hard": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          3,
+          3
+        ],
+        "runs": 1
+      },
+      "a2_correct": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "b6_recall": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "c_false_alarm": {
+        "mean": 0.6,
+        "min": 0.6,
+        "max": 0.6,
+        "pooled": [
+          3,
+          5
+        ],
+        "runs": 1
+      },
+      "c_false_alarm.easy": {
+        "mean": 0.6666666666666666,
+        "min": 0.6666666666666666,
+        "max": 0.6666666666666666,
+        "pooled": [
+          2,
+          3
+        ],
+        "runs": 1
+      },
+      "c_false_alarm.hard": {
+        "mean": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "pooled": [
+          1,
+          2
+        ],
+        "runs": 1
+      },
+      "c_false_alarm.C1": {
+        "mean": null,
+        "min": null,
+        "max": null,
+        "pooled": [
+          0,
+          0
+        ],
+        "runs": 1
+      },
+      "c_false_alarm.C2": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "pooled": [
+          0,
+          2
+        ],
+        "runs": 1
+      },
+      "c_false_alarm.C3": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          2,
+          2
+        ],
+        "runs": 1
+      },
+      "c_false_alarm.C4": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          1,
+          1
+        ],
+        "runs": 1
+      },
+      "normal_false_alarm": {
+        "mean": 0.03333333333333333,
+        "min": 0.03333333333333333,
+        "max": 0.03333333333333333,
+        "pooled": [
+          1,
+          30
+        ],
+        "runs": 1
+      },
+      "escalation_rate": {
+        "mean": 0.18,
+        "min": 0.18,
+        "max": 0.18,
+        "pooled": [
+          9,
+          50
+        ],
+        "runs": 1
+      },
+      "invalid_output_rate": {
+        "mean": 0.02,
+        "min": 0.02,
+        "max": 0.02,
+        "pooled": [
+          1,
+          50
+        ],
+        "runs": 1
+      },
+      "evidence_valid_rate": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "pooled": [
+          77,
+          77
+        ],
+        "runs": 1
+      },
+      "cost.input_tokens": {
+        "mean": 186762.0,
+        "min": 186762,
+        "max": 186762,
+        "runs": 1
+      },
+      "cost.output_tokens": {
+        "mean": 16657.0,
+        "min": 16657,
+        "max": 16657,
+        "runs": 1
+      },
+      "cost.seconds": {
+        "mean": 49.9,
+        "min": 49.9,
+        "max": 49.9,
+        "runs": 1
+      }
+    }
+  },
+  "comparisons": {
+    "G2-G1": [
+      {
+        "title": "B 类召回率",
+        "metric": "b_recall",
+        "diff": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "units": 8
+      },
+      {
+        "title": "B 类召回率（简单档）",
+        "metric": "b_recall",
+        "diff": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "units": 5
+      },
+      {
+        "title": "B 类召回率（困难档）",
+        "metric": "b_recall",
+        "diff": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "units": 3
+      },
+      {
+        "title": "B1–B5 严格召回率",
+        "metric": "strict_b_recall",
+        "diff": 0.125,
+        "low": 0.0,
+        "high": 0.375,
+        "units": 8
+      },
+      {
+        "title": "C 类误报率",
+        "metric": "c_false_alarm",
+        "diff": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "units": 5
+      },
+      {
+        "title": "惯例的误报率（C1 困难档、C3、C4）",
+        "metric": "c_false_alarm",
+        "diff": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "units": 3
+      },
+      {
+        "title": "正常单误报率",
+        "metric": "normal_false_alarm",
+        "diff": 0.03333333333333333,
+        "low": 0.0,
+        "high": 0.1,
+        "units": 30
+      }
+    ]
+  },
+  "curves": {
+    "G1": [
+      {
+        "at": 25,
+        "insufficient": true,
+        "b_units": 5,
+        "b_recall": 1.0,
+        "c_units": 2,
+        "c_false_alarm": 0.5
+      },
+      {
+        "at": 50,
+        "insufficient": true,
+        "b_units": 8,
+        "b_recall": 1.0,
+        "c_units": 5,
+        "c_false_alarm": 0.6
+      }
+    ],
+    "G2": [
+      {
+        "at": 25,
+        "insufficient": true,
+        "b_units": 5,
+        "b_recall": 1.0,
+        "c_units": 2,
+        "c_false_alarm": 0.5
+      },
+      {
+        "at": 50,
+        "insufficient": true,
+        "b_units": 8,
+        "b_recall": 1.0,
+        "c_units": 5,
+        "c_false_alarm": 0.6
+      }
+    ]
+  },
+  "leaks": {
+    "dev-check-dev-G1-1": [],
+    "dev-check-dev-G2-1": []
+  },
+  "incomplete": [],
+  "failed": {}
+}

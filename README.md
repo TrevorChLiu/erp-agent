@@ -7,6 +7,7 @@
 - 阶段 2：审计 agent、结论校验和批量审单（`skills/`、`deerflow_config/`、`erp_core/audit`、`eval/`），已用 DeepSeek 试跑，完整开发集还没跑
 - 阶段 3：三层记忆和模拟审计员的学习循环（`erp_core/memory`、`eval/feedback.py`），还没用真实模型跑过
 - 阶段 4：政策文档和检索（`erp_core/policy_rag/`），G1、G2 组可用 `search_policy`，还没用真实模型跑过
+- 阶段 5：完整评测（`eval/run.py`），四组对比、置信区间、学习曲线和泄露检查，还没用真实模型跑过
 
 ## 流程
 
@@ -143,4 +144,19 @@ uv sync --project <deer-flow>/backend --frozen --python 3.14 --no-managed-python
 
 `--sample 30` 抽 30 张，每类异常都覆盖。每张单的完整过程、结论和评分写入 `data/runs/<run_id>/`。中断后用同一个 `--run-id` 重跑，会跳过已完成的单。
 
-结论同时保存在 `erp.db` 的 `audit_decision` 表，工具调用记录在同目录的 `audit_log.db`。
+每次运行先把 `erp.db` 复制到 `data/runs/<run_id>/data/`，在副本上审，原数据集不会被改动。结论保存在副本的 `audit_decision` 表，工具调用记录在同目录的 `audit_log.db`。
+
+### 完整评测
+
+一条命令跑 R（只用规则引擎）、G0、G1、G2 四组，输出对比表、置信区间、学习曲线和失败案例（spec 第 9 节）：
+
+```
+<deer-flow>/backend/.venv/Scripts/python -m eval.run --groups R,G0,G1,G2 --data test --name final
+<deer-flow>/backend/.venv/Scripts/python -m eval.run --groups G1,G2 --data dev --limit 50 --name dev-check
+```
+
+`--data test` 用三个测试集，种子 1001 再重复两次（`--extra-runs` 可改）。`--limit` 每个数据集只审前 N 张。`--parallel` 控制同时进行几次运行，默认 3；G2 每次运行内部总是一张一张审。
+
+汇总在 `eval/results/<name>/`：`report.md` 是报告，`failures.md` 是判错的单，`learning_curve.svg` 是学习曲线。用同一个 `--name` 重跑会续跑，已审完的单不再调用模型。改了提示词或政策后不能接着用原来的名字，要换一个 `--name` 重新评测。
+
+完整评测在测试集上共审约 4500 张次，花费和时间都不少，先用 `--data dev --limit 50` 试跑，并避开 DeepSeek 的高峰时段。

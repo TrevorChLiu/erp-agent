@@ -267,6 +267,23 @@ def test_report_level_cases_are_recalled(desk):
     assert (case.category, case.finding_code) == ("report", "WEAK_APPROVER")
 
 
+def test_numbers_stay_unique_after_a_merge(desk):
+    """合并会删掉一个案例。之后新建的案例不能与已有的撞号，也不重用删掉的编号。"""
+    first = desk.report(ride())
+    desk.agent(first, "escalate", (1, "OFF_HOURS_RIDE"))
+    desk.human(first, "escalate")
+    second = desk.report(ride(), expense("misc", 300))
+    desk.agent(second, "escalate", (1, "OFF_HOURS_RIDE"), (2, "MISSING_RECEIPT"))
+    desk.human(second, "escalate")  # 打车那条与第一张合并，被删掉
+    merged = {f"ep-{n:04d}" for n in range(1, 4)} - {row["id"] for row in desk.memory.episodes()}
+    third = desk.report(expense("misc", 280))
+    desk.agent(third, "pass")
+    desk.human(third, "return", "缺少收据", code="MISSING_RECEIPT", item=f"{third}-1")  # agent 漏掉的，审计员补一个案例
+    ids = [row["id"] for row in desk.memory.episodes()]
+    assert len(ids) == len(set(ids)) == 3
+    assert not merged & set(ids), "删掉的编号不再使用"
+
+
 def test_recall_only_counts_as_use_when_cited(desk):
     report = desk.report(ride())
     desk.agent(report, "escalate", (1, "OFF_HOURS_RIDE"))
